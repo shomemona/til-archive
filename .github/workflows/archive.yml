@@ -1,0 +1,31 @@
+name: Archive TIL
+
+on:
+  schedule:
+    - cron: "38 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'shomemona' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '366879128+shomemona@users.noreply.github.com' }}"
+
+      - name: Append TIL
+        run: bash scripts/append.sh
+
+      - name: Push
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
